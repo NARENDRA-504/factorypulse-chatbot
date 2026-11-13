@@ -200,11 +200,69 @@
     @keyframes sheen { 0%, 75% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
     @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
     @media (max-width: 550px) { header { padding: 18px 16px; } h1 { font-size: 17px; } header p { font-size: 11px; } .status { font-size: 0; gap: 0; } #messages { padding: 20px 16px; } .suggestions { padding: 0 16px 14px; } form { margin: 0 12px 12px; } .welcome { margin-bottom: 12px; } }
+    .mechanical-scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; color: #348b87; }
+    .blueprint { position: absolute; inset: 0; opacity: .14; background-image: linear-gradient(#60938c30 1px, transparent 1px), linear-gradient(90deg, #60938c30 1px, transparent 1px); background-size: 44px 44px; mask-image: linear-gradient(90deg, black, transparent 35%, transparent 65%, black); }
+    .gear { fill: none; stroke: currentColor; transform-origin: center; animation: gear-turn 32s linear infinite; }
+    .gear-large { position: absolute; width: 310px; height: 310px; top: 9%; left: -120px; opacity: .19; }
+    .gear-small { position: absolute; width: 190px; height: 190px; top: calc(9% + 240px); left: -56px; opacity: .15; animation-direction: reverse; animation-duration: 20s; }
+    .gear-right { position: absolute; width: 240px; height: 240px; right: -90px; bottom: 15%; opacity: .16; animation-direction: reverse; }
+    .factory-line { position: absolute; bottom: 18px; left: 0; width: 100%; height: 90px; opacity: .2; }
+    .belt { stroke-dasharray: 5 7; animation: belt-run 1.4s linear infinite; }
+    .parcel { animation: parcel-travel 16s linear infinite; }
+    .parcel-two { animation-delay: -5.3s; }
+    .parcel-three { animation-delay: -10.6s; }
+    .machine-arm { transform-origin: 1270px 61px; animation: arm-work 5s ease-in-out infinite; }
+    .chat { position: relative; }
+    header { position: relative; }
+    header::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent 0%, #36b5a5 45%, transparent 70%); background-size: 220% 100%; animation: signal-flow 7s linear infinite; opacity: .45; }
+    .header-gear { width: 19px; height: 19px; color: #168578; animation-duration: 18s; }
+    .motion-toggle { display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border: 1px solid #dce7ee; border-radius: 9px; background: white; color: #47716f; margin-left: 10px; cursor: pointer; font-size: 13px; }
+    .motion-toggle:hover { background: #eaf6f2; }
+    .welcome-machine { display: flex; align-items: center; gap: 9px; margin-bottom: 16px; color: #168578; }
+    .welcome-machine .gear { width: 30px; height: 30px; animation-duration: 12s; }
+    .welcome-machine .gear + .gear { margin-left: -13px; margin-top: 20px; width: 22px; height: 22px; animation-direction: reverse; animation-duration: 9s; }
+    .machine-track { width: 80px; height: 3px; margin-left: 8px; border-radius: 4px; background: repeating-linear-gradient(90deg, #168578 0 8px, #dcefe9 8px 16px); background-size: 32px 100%; animation: track-run 1.5s linear infinite; }
+    .processing .header-gear, .processing .gear-large, .processing .gear-small, .processing .gear-right { animation-duration: 5s; }
+    .processing #send::after { content: ''; display: inline-block; width: 12px; height: 12px; margin-left: 9px; border: 2px solid #ffffff60; border-top-color: white; border-radius: 50%; vertical-align: middle; animation: gear-turn .8s linear infinite; }
+    @keyframes gear-turn { to { transform: rotate(360deg); } }
+    @keyframes belt-run { to { stroke-dashoffset: -24; } }
+    @keyframes track-run { to { background-position: 32px 0; } }
+    @keyframes parcel-travel { from { transform: translateX(-60px); } to { transform: translateX(1660px); } }
+    @keyframes arm-work { 0%, 100% { transform: rotate(-12deg); } 45%, 60% { transform: rotate(16deg); } }
+    @keyframes signal-flow { to { background-position: -220% 0; } }
+    .motion-paused *, .motion-paused *::before, .motion-paused *::after { animation-play-state: paused !important; }
+    @media (max-width: 550px) { .header-gear { display: none; } .motion-toggle { flex-shrink: 0; margin-left: 4px; } .welcome-machine { margin-bottom: 8px; } .mechanical-scene { display: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
   </style>
 </head>
 
 <body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
+    <defs>
+      <symbol id="cog" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="44" stroke-width="16" stroke-dasharray="9.2 13.84" />
+        <circle cx="60" cy="60" r="35" stroke-width="10" />
+        <circle cx="60" cy="60" r="13" stroke-width="7" />
+        <path d="M60 29v15m0 32v15M29 60h15m32 0h15" stroke-width="7" />
+      </symbol>
+    </defs>
+  </svg>
+  <div class="mechanical-scene" aria-hidden="true">
+    <div class="blueprint"></div>
+    <svg class="gear gear-large" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="gear gear-small" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="gear gear-right" viewBox="0 0 120 120"><use href="#cog" /></svg>
+    <svg class="factory-line" viewBox="0 0 1600 90" preserveAspectRatio="xMidYMax slice" fill="none" stroke="currentColor" stroke-width="2">
+      <rect x="-20" y="62" width="1640" height="17" rx="8" />
+      <path class="belt" d="M0 70h1600" />
+      <path d="M90 79v11m310-11v11m310-11v11m310-11v11m310-11v11" />
+      <g class="parcel"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="parcel parcel-two"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="parcel parcel-three"><rect x="0" y="35" width="35" height="26" rx="3" /><path d="M12 35v9h11v-9" /></g>
+      <g class="machine-arm"><path d="M1270 61l-22-25 25-22 20 10" stroke-width="6" stroke-linecap="round" /><circle cx="1248" cy="36" r="6" fill="#eef3f7" /><path d="M1290 19l10 5-4 9" /></g>
+      <path d="M1255 62h30" stroke-width="5" />
+    </svg>
+  </div>
   <main class="chat">
     <header>
       <div class="logo" aria-hidden="true">FP</div>
@@ -213,11 +271,14 @@
         <p>Your guide to smarter factory operations</p>
       </div>
       <div class="status"><span class="status-dot" aria-hidden="true"></span>FactoryPulse AI</div>
+      <svg class="gear header-gear" viewBox="0 0 120 120" aria-hidden="true"><use href="#cog" /></svg>
+      <button class="motion-toggle" id="motionToggle" type="button" aria-label="Pause decorative animations" aria-pressed="false" title="Pause animations">Ⅱ</button>
     </header>
 
     <section id="messages" role="log"
       aria-label="Conversation" aria-live="polite">
       <div class="welcome">
+        <div class="welcome-machine" aria-hidden="true"><svg class="gear" viewBox="0 0 120 120"><use href="#cog" /></svg><svg class="gear" viewBox="0 0 120 120"><use href="#cog" /></svg><div class="machine-track"></div></div>
         <div class="eyebrow">YOUR OPERATIONS, SIMPLIFIED</div>
         <h2>A smarter factory.<br><span>Starts with a conversation.</span></h2>
         <p>Explore FactoryPulse, understand your dashboards,<br>and get clear answers in seconds.</p>
@@ -261,6 +322,14 @@
     const sendButton = document.querySelector("#send");
     const suggestions = document.querySelectorAll("[data-question]");
     let busy = false;
+    const motionToggle = document.querySelector('#motionToggle');
+    motionToggle.addEventListener('click', () => {
+      const paused = document.body.classList.toggle('motion-paused');
+      motionToggle.setAttribute('aria-pressed', String(paused));
+      motionToggle.setAttribute('aria-label', paused ? 'Resume decorative animations' : 'Pause decorative animations');
+      motionToggle.title = paused ? 'Resume animations' : 'Pause animations';
+      motionToggle.textContent = paused ? '▶' : 'Ⅱ';
+    });
 
     function addMessage(text, type) {
       const element = document.createElement("div");
@@ -278,6 +347,7 @@
       if (!question || busy) return;
 
       busy = true;
+      document.body.classList.add('processing');
       sendButton.disabled = true;
       suggestions.forEach(button => button.disabled = true);
 
@@ -329,6 +399,7 @@
         reply.setAttribute("aria-busy", "false");
         clearTimeout(timeout);
         busy = false;
+        document.body.classList.remove('processing');
         sendButton.disabled = false;
         suggestions.forEach(button => button.disabled = false);
         messages.scrollTop = messages.scrollHeight;
