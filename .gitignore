@@ -8,3 +8,4 @@ rag/Scripts/
 rag/share/
 rag/pyvenv.cfg
 *.log
+tools/
