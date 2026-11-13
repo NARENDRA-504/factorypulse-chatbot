@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+rag/Lib/
+rag/Scripts/
+rag/share/
+rag/pyvenv.cfg
+*.log

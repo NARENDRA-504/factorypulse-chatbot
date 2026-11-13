@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FactoryPulse Assistant</title>
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      color: #19384a;
+      background: linear-gradient(135deg, #e7f1fb, #edf8f3);
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+    }
+
+    .chat {
+      width: min(850px, 100%);
+      height: min(790px, calc(100dvh - 40px));
+      background: white;
+      border: 1px solid #dce7ee;
+      border-radius: 24px;
+      box-shadow: 0 20px 65px #284e7118;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid #e6edf2;
+    }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #287ca5, #148578);
+      color: white;
+      display: grid;
+      place-items: center;
+      font-weight: bold;
+    }
+
+    h1 { margin: 0; font-size: 20px; }
+    header p { margin: 5px 0 0; color: #6b8190; font-size: 13px; }
+
+    #messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .message {
+      max-width: 85%;
+      padding: 14px 17px;
+      border-radius: 18px;
+      line-height: 1.6;
+      font-size: 14px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    .assistant {
+      align-self: flex-start;
+      background: #f0f5f9;
+      border-bottom-left-radius: 5px;
+    }
+
+    .user {
+      align-self: flex-end;
+      background: #167c75;
+      color: white;
+      border-bottom-right-radius: 5px;
+    }
+
+    .error {
+      background: #fff1f0;
+      color: #a33333;
+    }
+
+    .suggestions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 24px 16px;
+    }
+
+    .suggestions button {
+      background: #f6fafc;
+      color: #396276;
+      border: 1px solid #dce7ee;
+      border-radius: 20px;
+      padding: 9px 13px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    form {
+      display: flex;
+      gap: 10px;
+      padding: 18px 24px;
+      border-top: 1px solid #e6edf2;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid #d5e3eb;
+      border-radius: 12px;
+      font: inherit;
+      background: #f8fbfd;
+    }
+
+    input:focus {
+      outline: 3px solid #c8e7e3;
+      border-color: #168578;
+    }
+
+    #send {
+      border: 0;
+      border-radius: 12px;
+      background: #167c75;
+      color: white;
+      padding: 0 23px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:disabled { opacity: .55; cursor: wait; }
+    button:focus-visible { outline: 3px solid #7ab7cc; outline-offset: 3px; }
+
+    footer {
+      padding: 0 24px 15px;
+      font-size: 11px;
+      color: #78909c;
+      text-align: center;
+    }
+
+    @media (max-width: 550px) {
+      body { padding: 0; }
+      .chat { height: 100dvh; border-radius: 0; }
+      #messages { padding: 16px; }
+      .message { max-width: 92%; }
+      form { padding: 14px; }
+      .suggestions { padding: 0 16px 12px; }
+    }
+    :root { color-scheme: light; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef3f7; isolation: isolate; }
+    body::before, body::after { content: ''; position: fixed; width: 55vmax; height: 55vmax; border-radius: 50%; z-index: -1; pointer-events: none; filter: blur(65px); opacity: .28; animation: drift 18s ease-in-out infinite alternate; }
+    body::before { background: #92dbce; top: -30vmax; right: -12vmax; }
+    body::after { background: #a8bffa; bottom: -35vmax; left: -15vmax; animation-delay: -9s; }
+    .chat { width: min(960px, 100%); background: #ffffffed; box-shadow: 0 30px 90px #17334717, 0 2px 8px #17334706; animation: arrive .65s ease-out both; }
+    header { padding: 24px 30px; background: #ffffffb8; }
+    .logo { box-shadow: 0 6px 18px #167c7528; position: relative; overflow: hidden; }
+    .logo::after { content: ''; position: absolute; inset: -50%; background: linear-gradient(110deg, transparent 40%, #ffffff45 50%, transparent 60%); transform: translateX(-100%); animation: sheen 7s ease-in-out infinite; }
+    .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: #5c7382; white-space: nowrap; }
+    .status-dot { width: 7px; height: 7px; background: #198b78; border-radius: 50%; }
+    #messages { padding: 28px 30px; scrollbar-width: thin; scrollbar-color: #c7d8e1 transparent; }
+    .welcome { margin: auto 0 22px; animation: arrive .8s .1s ease-out both; }
+    .eyebrow { font-size: 10px; font-weight: 700; letter-spacing: 2px; color: #168578; }
+    .welcome h2 { font-size: clamp(26px, 4vw, 38px); line-height: 1.2; letter-spacing: -1.2px; margin: 12px 0; color: #173647; }
+    .welcome h2 span { color: #168578; }
+    .welcome p { font-size: 14px; color: #708592; margin: 0; line-height: 1.7; }
+    .message { flex-shrink: 0; animation: message-in .32s ease-out both; }
+    .assistant { border: 1px solid #e6edf2; background: #f5f8fb; }
+    .user { background: linear-gradient(135deg, #187e79, #116a6e); box-shadow: 0 4px 12px #116a6e12; }
+    .error { background: #fff1f0; border-color: #f3d5d2; }
+    .suggestions { padding: 0 30px 18px; }
+    button { transition: transform .2s, box-shadow .2s, background .2s, border-color .2s; }
+    .suggestions button { border-radius: 12px; background: white; padding: 11px 15px; }
+    .suggestions button::after { content: ' ↗'; margin-left: 12px; color: #168578; }
+    .suggestions button:hover:not(:disabled) { transform: translateY(-3px); border-color: #7bbdb1; background: #f0faf6; box-shadow: 0 5px 14px #19384a0b; }
+    form { margin: 0 24px 12px; padding: 7px; border: 1px solid #dce7ee; border-radius: 16px; background: white; transition: box-shadow .25s, border-color .25s; }
+    form:focus-within { border-color: #68b3a6; box-shadow: 0 0 0 4px #1685780c; }
+    input { background: transparent; border: 0; padding: 13px; font-size: 14px; }
+    input:focus { outline: none; }
+    #send { background: #167c75; min-height: 44px; }
+    #send:hover:not(:disabled) { transform: translateY(-1px); background: #116960; box-shadow: 0 4px 12px #167c7530; }
+    #send:active:not(:disabled) { transform: scale(.96); }
+    .typing { display: flex; align-items: center; gap: 5px; min-height: 48px; }
+    .typing span { width: 6px; height: 6px; border-radius: 50%; background: #5a928e; animation: bounce 1.2s ease-in-out infinite; }
+    .typing span:nth-child(2) { animation-delay: .15s; }
+    .typing span:nth-child(3) { animation-delay: .3s; }
+    @keyframes arrive { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes message-in { from { opacity: 0; transform: translateY(9px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes drift { to { transform: translate(7vw, 5vh); } }
+    @keyframes sheen { 0%, 75% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    @keyframes bounce { 0%, 60%, 100% { transform: translateY(0); opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+    @media (max-width: 550px) { header { padding: 18px 16px; } h1 { font-size: 17px; } header p { font-size: 11px; } .status { font-size: 0; gap: 0; } #messages { padding: 20px 16px; } .suggestions { padding: 0 16px 14px; } form { margin: 0 12px 12px; } .welcome { margin-bottom: 12px; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+
+<body>
+  <main class="chat">
+    <header>
+      <div class="logo" aria-hidden="true">FP</div>
+      <div>
+        <h1>FactoryPulse Assistant</h1>
+        <p>Your guide to smarter factory operations</p>
+      </div>
+      <div class="status"><span class="status-dot" aria-hidden="true"></span>FactoryPulse AI</div>
+    </header>
+
+    <section id="messages" role="log"
+      aria-label="Conversation" aria-live="polite">
+      <div class="welcome">
+        <div class="eyebrow">YOUR OPERATIONS, SIMPLIFIED</div>
+        <h2>A smarter factory.<br><span>Starts with a conversation.</span></h2>
+        <p>Explore FactoryPulse, understand your dashboards,<br>and get clear answers in seconds.</p>
+      </div>
+      <div class="message assistant">Hi! What would you like to know about FactoryPulse?</div>
+    </section>
+
+    <div class="suggestions" aria-label="Suggested questions">
+      <button type="button" data-question="What is FactoryPulse?">
+        About FactoryPulse
+      </button>
+      <button type="button" data-question="What do the dashboards show?">
+        Explore dashboards
+      </button>
+      <button type="button" data-question="How does maintenance work?">
+        Maintenance
+      </button>
+    </div>
+
+    <form id="chatForm">
+      <input id="question" type="text"
+        aria-label="Your message"
+        placeholder="Ask about FactoryPulse..."
+        autocomplete="off" maxlength="1000" required>
+      <button id="send" type="submit">Send →</button>
+    </form>
+
+    <footer>
+      Public product information · Do not enter passwords or private details
+    </footer>
+  </main>
+
+  <script>
+    // Serve this HTML from your Python web server.
+    // Change this URL only if your backend uses a different address.
+    const CHAT_ENDPOINT = "/chat";
+
+    const form = document.querySelector("#chatForm");
+    const input = document.querySelector("#question");
+    const messages = document.querySelector("#messages");
+    const sendButton = document.querySelector("#send");
+    const suggestions = document.querySelectorAll("[data-question]");
+    let busy = false;
+
+    function addMessage(text, type) {
+      const element = document.createElement("div");
+      element.className = `message ${type}`;
+
+      // Render replies as plain text, not executable HTML.
+      element.textContent = text;
+      messages.appendChild(element);
+      messages.scrollTop = messages.scrollHeight;
+      return element;
+    }
+
+    async function sendMessage(question) {
+      question = question.trim();
+      if (!question || busy) return;
+
+      busy = true;
+      sendButton.disabled = true;
+      suggestions.forEach(button => button.disabled = true);
+
+      addMessage(question, "user");
+      input.value = "";
+
+      document.querySelector('.welcome')?.remove();
+      const reply = addMessage("", "assistant typing");
+      reply.setAttribute("aria-label", "Preparing your answer");
+      reply.setAttribute("aria-busy", "true");
+      for (let i = 0; i < 3; i++) {
+        const dot = document.createElement("span");
+        dot.setAttribute("aria-hidden", "true");
+        reply.appendChild(dot);
+      }
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 45000);
+
+      try {
+        const response = await fetch(CHAT_ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ message: question }),
+          signal: controller.signal
+        });
+
+        if (!response.ok) {
+          throw new Error("Chat service unavailable");
+        }
+
+        const data = await response.json();
+
+        if (typeof data.answer !== "string" || !data.answer.trim()) {
+          throw new Error("Invalid reply");
+        }
+
+        reply.classList.remove("typing");
+        reply.removeAttribute("aria-label");
+        reply.setAttribute("aria-busy", "false");
+        reply.textContent = data.answer;
+      } catch (error) {
+        reply.classList.add("error");
+        reply.textContent = error.name === "AbortError"
+          ? "The response took too long. Please try again."
+          : "I couldn't reach the chatbot. Check that your Python server is running and its /chat endpoint is available.";
+      } finally {
+        reply.classList.remove("typing");
+        reply.removeAttribute("aria-label");
+        reply.setAttribute("aria-busy", "false");
+        clearTimeout(timeout);
+        busy = false;
+        sendButton.disabled = false;
+        suggestions.forEach(button => button.disabled = false);
+        messages.scrollTop = messages.scrollHeight;
+        input.focus();
+      }
+    }
+
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      sendMessage(input.value);
+    });
+
+    suggestions.forEach(button => {
+      button.addEventListener("click", () => {
+        sendMessage(button.dataset.question);
+      });
+    });
+  </script>
+</body>
+</html>
